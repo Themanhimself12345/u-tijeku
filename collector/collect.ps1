@@ -87,6 +87,8 @@ foreach ($s in $sources) {
       $title = ConvertTo-PlainText (Get-ChildText $n 'title') 0
       if ($s.suffix) { $title = [regex]::Replace($title, '\s+[-|]\s+' + [regex]::Escape($s.suffix) + '\s*$', '') }
       $link = Get-ChildText $n 'link'
+      # "only" keeps one section of a feed that mixes news, sport and lifestyle.
+      if ($s.only -and $link -notlike ('*' + $s.only + '*')) { continue }
       if ($title.Length -lt 12 -or $link -notmatch '^https?://' -or $seen.ContainsKey($title)) { continue }
       $when = $now
       if (-not [DateTimeOffset]::TryParse((Get-ChildText $n 'pubDate'), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$when)) { continue }
