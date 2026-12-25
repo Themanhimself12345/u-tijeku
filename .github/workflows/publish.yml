@@ -2,7 +2,7 @@ name: Collect and publish news
 
 on:
   schedule:
-    - cron: '7,37 * * * *'   # every half hour; GitHub can run it a little late
+    - cron: '11,41 * * * *'   # every half hour; GitHub can run it a little late
   push:
     branches: [main]
   workflow_dispatch:
