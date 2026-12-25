@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>U tijeku</title>
-<meta name="claude:search" content="A phone news reader that gathers top stories from world outlets such as Reuters, CNN, the New York Times and the BBC, and Croatian ones such as Index and Telegram. Stories covered by several outlets are grouped and ranked first. Read by tab, search, save stories and switch sources off. Orange masthead, condensed headlines, bottom tab bar; a news aggregator or RSS reader.">
+<meta name="claude:search" content="A phone news reader that gathers top stories from world outlets such as Reuters, CNN, the New York Times and the BBC, and Croatian ones such as Index and Telegram. Stories covered by several outlets are grouped and ranked first. Has a short summary of the day in English or Croatian, a tab for topics the reader follows, search, saved stories and source switches. Orange masthead, condensed headlines, bottom tab bar; a news aggregator or RSS reader.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff5a1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -65,7 +65,7 @@ article li b{display:block;font-size:14px}
 .empty{padding:56px 0;color:var(--soft);max-width:34ch}
 .empty b{display:block;font:800 28px/1.1 var(--head);color:var(--ink);margin-bottom:8px}
 nav{position:fixed;inset:auto 0 0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px;margin:auto}
+nav div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:760px;margin:auto}
 nav a{display:grid;justify-items:center;align-content:center;gap:2px;height:62px;font-size:13px;color:var(--soft);text-decoration:none;border-top:3px solid transparent}
 nav a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--brand)}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:760px;max-height:85vh;background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0}
@@ -77,7 +77,30 @@ dialog label{display:flex;align-items:center;gap:12px;min-height:46px;border-top
 dialog label span{flex:1}dialog small{color:var(--soft);font-size:14px}
 dialog input{width:22px;height:22px;accent-color:var(--brand)}
 dialog button{background:var(--brand);color:var(--on);margin-bottom:0}
-@media(min-width:760px){.lead>a img{width:100%;margin-inline:0;border-radius:0 0 8px 8px}article>a img{width:150px;height:104px}}
+.lead p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.brief{background:var(--fill);margin:4px -16px 0;padding:18px 16px 8px}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.bar h2{margin:0;flex:1}
+.pick{display:flex;background:var(--bg);border-radius:8px;padding:3px}
+.pick button{min-width:46px;height:44px;border-radius:6px;font-size:14px;font-weight:600;color:var(--soft)}
+.pick [aria-pressed=true]{background:var(--brand);color:var(--on)}
+.brief ol{list-style:none;margin:0;padding:0}
+.brief li+li{border-top:1px solid var(--line)}
+.brief li a{display:block;padding:11px 0;color:inherit;text-decoration:none;line-height:1.42}
+.brief li a:hover{text-decoration:underline}
+.brief li b{font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:16px -16px 0;padding:0 16px 4px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--fill);font-weight:600}
+.chips [aria-pressed=true]{background:var(--brand);color:var(--on)}
+.title{margin:20px 0 4px;align-items:end}.title h2{overflow-wrap:anywhere;line-height:1.3}.title+article{border-top:3px solid var(--ink)}
+dialog .row{display:flex;align-items:center;min-height:46px;border-top:1px solid var(--line)}
+.row span{flex:1;overflow-wrap:anywhere}
+.add{display:flex;gap:8px;margin-top:8px}
+dialog .add input{flex:1;width:auto;height:46px;border:1px solid var(--soft);border-radius:8px;padding:0 12px;background:var(--bg);font-size:16px}
+dialog .add button,dialog .drop{min-width:64px;min-height:46px;border-radius:8px;background:var(--fill);color:var(--ink);font-weight:600}
+dialog .drop{background:none;color:var(--link)}
+.hint{margin:4px 0 0;font-size:14px;color:var(--soft)}
+@media(min-width:760px){.brief{margin:20px 0 0;border-radius:8px}.lead>a img{width:100%;margin-inline:0;border-radius:0 0 8px 8px}article>a img{width:150px;height:104px}}
 </style>
 </head>
 <body>
@@ -95,11 +118,15 @@ dialog button{background:var(--brand);color:var(--on);margin-bottom:0}
   <a href="#top"><svg viewBox="0 0 24 24"><path d="M4 20V10m5.3 10V4m5.4 16v-7M20 20V7"/></svg>Top</a>
   <a href="#world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg>World</a>
   <a href="#croatia"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Croatia</a>
+  <a href="#topics"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 4 8 20M16 4l-2 16"/></svg>Topics</a>
   <a href="#latest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>Latest</a>
   <a href="#saved"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20z"/></svg>Saved</a>
 </div></nav>
 <dialog id="dlg" aria-labelledby="dlgTitle"><form method="dialog"><h2 id="dlgTitle">Your sources</h2><div id="list"></div><button class="wide">Done</button></form></dialog>
 
+<dialog id="tdlg" aria-labelledby="tTitle"><form method="dialog" id="tform"><h2 id="tTitle">Your topics</h2><div id="tlist"></div>
+<h3 id="tLabel">Follow anything else</h3><p class="hint" id="tHint">A name, place or club, for example Dinamo or Ukrajina. To get both languages, add the Croatian and the English word separately.</p>
+<div class="add"><input id="tnew" type="text" maxlength="40" autocomplete="off" aria-labelledby="tLabel" aria-describedby="tHint"><button type="button" id="tadd">Add</button></div><button class="wide">Done</button></form></dialog>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -109,7 +136,11 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 };
-const TABS = ['top', 'world', 'croatia', 'latest', 'saved'];
+const TABS = ['top', 'world', 'croatia', 'topics', 'latest', 'saved'];
+const TOPICS = { technology: 'Technology', education: 'Education', football: 'Football', science: 'Science', health: 'Health', business: 'Business' };
+let mine = store.get('topics', ['technology', 'education', 'football']);   // built-in ids, or "=words" the reader typed
+let topic = store.get('topic', ''), briefLang = store.get('brief', '') || ((navigator.language || '').startsWith('hr') ? 'hr' : 'en');
+let special = [];   // grouped stories from the topic feeds
 const PAGE = 20;
 let data = null, off = new Set(store.get('off', [])), saved = store.get('saved', []);
 let groups = [], shown = PAGE, failed = false;
@@ -118,13 +149,21 @@ const open = new Set();
 /* ---------- grouping: the same event reported by several outlets ---------- */
 const STOP = new Set(('anti the and for with from that this has have had was were are will his her its their they you your who what when where why how not but over after before into out about more than new says said say can could would may amid as at by in of on to is be it an or up us live updates video ' +
   'koji koja koje kako sto sta samo jos nije nisu smo ste ali ili vec bio bila bilo biti sve svi ovo ova ovaj taj toj tko gdje kada zasto zbog nakon prije kod pod nad pri bez protiv iz na se je su da ne od do za ce uz sam ima imaju video foto uzivo evo ovako danas').split(' '));
-const words = s => [...new Set(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
-  .replace(/['’‘]s\b/g, '').match(/[a-z0-9]+/g) || [])].filter(w => (w.length > 2 || /\d\d/.test(w)) && !STOP.has(w));
+const plain = s => [...new Set(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
+  .replace(/['’‘]s\b/g, '').match(/[a-z0-9]+/g) || [])];
+const words = s => plain(s).filter(w => (w.length > 2 || /\d\d/.test(w)) && !STOP.has(w));
+
+/* Finds stories by word. Croatian endings change (Ukrajina, Ukrajini), so a final vowel is dropped;
+   short words such as AI must match exactly. */
+function finder(text) {
+  const q = plain(text).map(w => w.length > 4 ? w.replace(/[aeiou]$/, '') : w);
+  return i => { i.all ??= plain(i.title + ' ' + i.text + ' ' + i.name); return q.length > 0 && q.every(x => i.all.some(w => x.length < 4 ? w === x : w.startsWith(x))) };
+}
 
 function group(items) {
   const df = new Map();
   for (const i of items) {
-    i.w = [...new Set(words(i.title).map(w => w.slice(0, i.region === 'croatia' ? 5 : 6)))];
+    i.w = [...new Set(words(i.title).map(w => w.slice(0, i.lang === 'hr' ? 5 : 6)))];
     for (const w of i.w) df.set(w, (df.get(w) || 0) + 1);
   }
   const idf = w => Math.log(1 + items.length / df.get(w));
@@ -152,6 +191,10 @@ function group(items) {
       per.set(i.source, Math.max(per.get(i.source) || 0, v));
     }
     g.score = [...per.values()].reduce((a, b) => a + b, 0);
+    const day = new Map();   // for the summary: how many outlets ran it in the last 24 hours
+    for (const i of g.items) if (now - i.time < 86400) day.set(i.source, Math.max(day.get(i.source) || 0, Math.exp(-(now - i.time) / 3600 / 30)));
+    g.day = [...day.values()].reduce((a, b) => a + b, 0);
+    g.all = g.items;
     g.time = Math.max(...g.items.map(i => i.time));
     const rate = i => (i.image ? 1 : 0) + (i.text ? .6 : 0) - (now - i.time) / 3600 / 12;
     g.items.sort((a, b) => rate(b) - rate(a));
@@ -180,27 +223,87 @@ function card(g, lead) {
 const cards = l => l.map(g => card(g)).join('');
 const paged = l => cards(l.slice(0, shown)) + (l.length > shown ? '<button class="wide" data-next>Show more</button>' : '');
 const empty = (h, t) => `<p class="empty"><b>${h}</b>${t}</p>`;
+/* ---------- summary of the day ----------
+   It uses the outlets' own sentences: nothing is rewritten, so nothing can be made up. */
+function sentence(g) {
+  // Many blurbs only make sense under their headline ("Meta said it would appeal"), so a sentence
+  // must name at least three of the things the headlines are about; otherwise the headline is used.
+  const cut = g.main.lang === 'hr' ? 5 : 6, count = new Map();
+  for (const i of g.all) for (const w of i.w) count.set(w, (count.get(w) || 0) + 1);
+  const key = g.all.length > 2 ? [...count].filter(([, n]) => n > 1).map(([w]) => w) : [...count.keys()];
+  const hits = t => { const w = new Set(words(t).map(x => x.slice(0, cut))); return key.filter(k => w.has(k)).length };
+  const list = g.all.filter(i => i.text).map(i => {
+    // Index starts its texts in capitals ("BUDUĆI da ..."); known acronyms stay as they are
+    const t = i.text.replace(/^(\p{Lu}{6,}(?=\s)|\p{Lu}{4,5}(?=\s+\p{Ll}))/u, w => /^(NATO|UEFA|FIFA|NASA|UNICEF|UNESCO)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase());
+    const m = t.match(/^[\p{L}\d].{45,}?[^.\u2026][.!?](?=\s+["\u201c\u201e\u2018\u00bb\p{Lu}]|$)/u);
+    return m && m[0].length <= 260 ? { i, t: m[0], hits: hits(m[0]) } : null;
+  }).filter(x => x && x.hits >= 3).sort((a, b) => b.hits - a.hits || a.t.length - b.t.length);
+  if (list[0]) return list[0];
+  const best = [...g.all].sort((a, b) => hits(b.title) - hits(a.title))[0];
+  return { i: best, t: best.title };
+}
+function brief() {
+  const out = [], hr = briefLang === 'hr';
+  for (const g of groups.filter(g => g.main.lang === briefLang && g.day > 0).sort((a, b) => b.day - a.day)) {
+    if (out.some(o => o.main.w.filter(w => g.main.w.includes(w)).length > 1)) continue;   // same subject again
+    if (out.push(g) === 5) break;
+  }
+  const toggle = `<div class="pick" role="group" aria-label="Summary language"><button data-lang="hr" aria-pressed="${hr}" aria-label="Hrvatski">HR</button><button data-lang="en" aria-pressed="${!hr}" aria-label="English">EN</button></div>`;
+  const rows = out.map(sentence).map(x => `<li><a href="${esc(web(x.i.url))}" target="_blank" rel="noopener">${esc(x.t)} <b>${esc(x.i.name)}</b></a></li>`).join('');
+  return `<section class="brief" lang="${briefLang}"><div class="bar"><h2>${hr ? 'Danas ukratko' : 'Today in brief'}</h2>${toggle}</div><ol>${rows || '<li>' + (hr ? 'Nema novih vijesti.' : 'No recent news.') + '</li>'}</ol></section>`;
+}
+
+/* ---------- topics ---------- */
+const topicName = t => t[0] === '=' ? t.slice(1) : TOPICS[t];
+const unique = l => { const seen = new Set(); return l.filter(g => { const k = g.main.url.split('?')[0]; return !seen.has(k) && seen.add(k) }) };
+function topicPage() {
+  if (!mine.includes(topic)) topic = mine[0] || '';
+  const chips = `<div class="chips">${mine.map(t => `<button data-topic="${esc(t)}" aria-pressed="${t === topic}">${esc(topicName(t))}</button>`).join('')}</div>`, edit = '<button class="more" data-edit>Edit topics</button>';
+  if (!topic) return empty('No topics yet', 'Choose what you want to follow.') + edit;
+  let l;
+  if (topic[0] === '=') { const hit = finder(topic.slice(1)); l = unique(groups.concat(special).filter(g => g.all.some(hit))) }
+  else l = special.filter(g => g.main.topic === topic);
+  return chips + `<div class="bar title"><h2>${esc(topicName(topic))}</h2>${edit}</div>` + (l.length ? paged(l.sort((a, b) => b.main.time - a.main.time)) : empty('Nothing right now', 'No source has written about this lately. It will show up here when one does.'));
+}
+function topicList() {
+  $('tlist').innerHTML = Object.entries(TOPICS).map(([id, n]) => `<label><span>${n}</span><input type="checkbox" id="top-${id}" value="${id}"${mine.includes(id) ? ' checked' : ''}></label>`).join('')
+    + mine.filter(t => t[0] === '=').map(t => `<div class="row"><span>${esc(topicName(t))}</span><button type="button" class="drop" data-drop="${esc(t)}">Remove</button></div>`).join('');
+}
+function setTopics(l) { mine = l; store.set('topics', mine); topicList(); draw() }
+function addTopic() {
+  const v = $('tnew').value.trim().replace(/\s+/g, ' '); $('tnew').value = '';
+  if (!plain(v).length) return;
+  const old = mine.find(t => t.toLowerCase() === '=' + v.toLowerCase());
+  topic = old || '=' + v; store.set('topic', topic);
+  setTopics(old ? mine : [...mine, topic]);
+}
+
 const tab = () => TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'top';
 
 function draw() {
-  const t = tab(), q = words($('find').hidden ? '' : $('q').value);
+  const t = tab(), q = $('find').hidden ? '' : $('q').value.trim();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const M = $('main');
   if (!data) { M.innerHTML = failed ? empty('No connection', 'The news could not be loaded. Check your internet and tap refresh.') : ''; return }
   if (q.length) {
-    const hit = groups.filter(g => g.items.some(i => { const w = words(i.title + ' ' + i.text + ' ' + i.name); return q.every(x => w.some(y => y.startsWith(x))) }));
+    const find = finder(q), hit = unique(groups.concat(special).filter(g => g.all.some(find)));
     M.innerHTML = `<h2>Search results</h2>` + (hit.length ? paged(hit.sort((a, b) => b.time - a.time)) : empty('Nothing found', 'Try a shorter word, or a name in Croatian or English.'));
     return;
   }
   const of = r => groups.filter(g => g.region === r).sort((a, b) => b.score - a.score);
   if (t === 'saved') M.innerHTML = '<h2>Saved stories</h2>' + (saved.length ? cards(saved.map(i => ({ main: i, items: [i] }))) : empty('Nothing saved yet', 'Tap the bookmark on a story to keep it here.'));
+  else if (t === 'topics') {
+    M.innerHTML = topicPage();
+    const c = M.querySelector('.chips'), on = c?.querySelector('[aria-pressed=true]');
+    if (on) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth) / 2;
+  }
   else if (!groups.length) M.innerHTML = empty('All sources are off', 'Tap the sliders at the top to switch some on.');
   else if (t === 'latest') M.innerHTML = '<h2>Latest</h2>' + paged([...groups].sort((a, b) => b.main.time - a.main.time));
   else if (t === 'top') {
     const w = of('world'), h = of('croatia'), all = [...w].concat(h).sort((a, b) => b.score - a.score);
     const first = w.slice(0, 4).find(g => g.main.image) || w[0] || all[0];
     const sect = (name, l, id) => l.length ? `<h2>${name}</h2>${cards(l)}<a class="wide" style="display:grid;place-items:center;color:inherit;text-decoration:none" href="#${id}">All ${name.toLowerCase().replace('croatia', 'Croatia').replace('world', 'world')} news</a>` : '';
-    M.innerHTML = card(first, true) + sect('World', w.filter(g => g !== first).slice(0, 7), 'world') + sect('Croatia', h.filter(g => g !== first).slice(0, 8), 'croatia');
+    M.innerHTML = card(first, true) + brief() + sect('World', w.filter(g => g !== first).slice(0, 7), 'world') + sect('Croatia', h.filter(g => g !== first).slice(0, 8), 'croatia');
   } else {
     const l = of(t);
     M.innerHTML = `<h2>${t === 'world' ? 'World' : 'Croatia'}</h2>` + (l.length ? paged(l) : empty('No stories here', 'All sources for this section are switched off.'));
@@ -212,8 +315,10 @@ function status() {
 }
 function build() {
   const by = Object.fromEntries(data.sources.map(s => [s.id, s]));
-  const items = data.items.filter(i => by[i.source] && !off.has(i.source)).map(i => ({ ...i, name: by[i.source].name, region: by[i.source].region, ordered: by[i.source].ordered }));
+  const items = data.items.filter(i => by[i.source] && !off.has(i.source.split('~')[0]))
+    .map(i => { const s = by[i.source]; return { ...i, source: i.source.split('~')[0], name: s.name, region: s.region, ordered: s.ordered, topic: s.topic, lang: s.lang } });
   groups = ['world', 'croatia'].flatMap(r => group(items.filter(i => i.region === r)));
+  special = Object.keys(TOPICS).flatMap(t => ['en', 'hr'].flatMap(l => group(items.filter(i => i.topic === t && i.lang === l))));
 }
 async function load() {
   try {
@@ -238,12 +343,17 @@ $('main').addEventListener('click', e => {
     const u = b.dataset.save, had = saved.some(s => s.url === u);
     if (had) saved = saved.filter(s => s.url !== u);
     else {
-      const i = groups.map(g => g.main).find(x => x.url === u);
+      const i = groups.concat(special).map(g => g.main).find(x => x.url === u);
       if (i) saved.unshift({ url: i.url, title: i.title, text: i.text, image: i.image, time: i.time, name: i.name });
     }
     store.set('saved', saved); b.setAttribute('aria-pressed', !had);
     if (tab() === 'saved') draw();
-  } else if ('next' in b.dataset) { shown += PAGE; draw() }
+  } else if (b.dataset.lang) { briefLang = b.dataset.lang; store.set('brief', briefLang); draw() }
+  else if (b.dataset.topic) {
+    topic = b.dataset.topic; store.set('topic', topic); shown = PAGE;
+    draw();
+  } else if ('edit' in b.dataset) { topicList(); $('tdlg').showModal() }
+  else if ('next' in b.dataset) { shown += PAGE; draw() }
 });
 $('main').addEventListener('error', e => { if (e.target.tagName === 'IMG') { e.target.closest('a').classList.add('plain'); e.target.remove() } }, true);
 addEventListener('hashchange', () => { shown = PAGE; $('find').hidden = true; $('btnFind').setAttribute('aria-expanded', false); draw(); scrollTo(0, 0) });
@@ -257,6 +367,12 @@ $('btnSources').onclick = () => {
   $('dlg').showModal();
 };
 $('list').onchange = e => { e.target.checked ? off.delete(e.target.value) : off.add(e.target.value); store.set('off', [...off]); build(); draw() };
+$('tlist').onchange = e => setTopics(e.target.checked ? [...mine, e.target.value] : mine.filter(t => t !== e.target.value));
+$('tlist').onclick = e => { const d = e.target.dataset.drop; if (d) setTopics(mine.filter(t => t !== d)) };
+$('tadd').onclick = addTopic;
+$('tnew').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addTopic() } };
+$('tform').onsubmit = addTopic;   // a word typed but not yet added still counts
+$('tdlg').onclick = e => { if (e.target === $('tdlg')) $('tdlg').close() };
 $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close() };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load() });
 setInterval(() => { status(); if (!document.hidden) load() }, 5 * 60e3);
