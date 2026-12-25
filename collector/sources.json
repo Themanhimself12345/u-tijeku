@@ -1,0 +1,16 @@
+[
+  { "id": "reuters",  "name": "Reuters",        "region": "world",   "ordered": false, "suffix": "Reuters",   "url": "https://news.google.com/rss/search?q=site:reuters.com+when:1d&hl=en-US&gl=US&ceid=US:en" },
+  { "id": "cnn",      "name": "CNN",            "region": "world",   "ordered": false, "suffix": "CNN",       "url": "https://news.google.com/rss/search?q=site:cnn.com+when:1d&hl=en-US&gl=US&ceid=US:en" },
+  { "id": "nyt",      "name": "New York Times", "region": "world",   "ordered": true,  "suffix": "",          "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml" },
+  { "id": "time",     "name": "TIME",           "region": "world",   "ordered": false, "suffix": "",          "url": "https://time.com/feed/" },
+  { "id": "thetimes", "name": "The Times",      "region": "world",   "ordered": false, "suffix": "The Times", "url": "https://news.google.com/rss/search?q=site:thetimes.com+when:1d&hl=en-GB&gl=GB&ceid=GB:en" },
+  { "id": "bbc",      "name": "BBC",            "region": "world",   "ordered": true,  "suffix": "",          "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
+  { "id": "guardian", "name": "The Guardian",   "region": "world",   "ordered": true,  "suffix": "",          "url": "https://www.theguardian.com/world/rss" },
+  { "id": "index",    "name": "Index",          "region": "croatia", "ordered": false, "suffix": "",          "url": "https://www.index.hr/rss/vijesti" },
+  { "id": "telegram", "name": "Telegram",       "region": "croatia", "ordered": false, "suffix": "",          "url": "https://www.telegram.hr/feed/" },
+  { "id": "jutarnji", "name": "Jutarnji",       "region": "croatia", "ordered": false, "suffix": "",          "url": "https://www.jutarnji.hr/feed" },
+  { "id": "vecernji", "name": "Večernji",       "region": "croatia", "ordered": false, "suffix": "",          "url": "https://www.vecernji.hr/feeds/latest" },
+  { "id": "24sata",   "name": "24sata",         "region": "croatia", "ordered": false, "suffix": "",          "url": "https://www.24sata.hr/feeds/news.xml" },
+  { "id": "n1",       "name": "N1",             "region": "croatia", "ordered": false, "suffix": "",          "url": "https://n1info.hr/feed/" },
+  { "id": "tportal",  "name": "tportal",        "region": "croatia", "ordered": false, "suffix": "",          "url": "https://www.tportal.hr/rss" }
+]
