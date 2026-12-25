@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>U tijeku</title>
+<meta name="claude:search" content="A phone news reader that gathers top stories from world outlets such as Reuters, CNN, the New York Times and the BBC, and Croatian ones such as Index and Telegram. Stories covered by several outlets are grouped and ranked first. Read by tab, search, save stories and switch sources off. Orange masthead, condensed headlines, bottom tab bar; a news aggregator or RSS reader.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff5a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="U tijeku">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14110f);--ink:light-dark(#16120f,#f6f1ec);--soft:light-dark(#655c55,#b3a8a0);--line:light-dark(#e6dfd9,#332c27);--fill:light-dark(#f5f0eb,#241e1a);--brand:#ff5a1f;--on:#1a0c05;--link:light-dark(#b93404,#ff8a5c);--head:"Sofia Sans Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--brand);color:var(--on);padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;z-index:3}
+header .wrap{display:flex;align-items:center;gap:4px;padding-block:8px}
+header>div>div{flex:1}
+h1{font:800 32px/1 var(--head);margin:0}
+#status{margin:2px 0 0;font-size:14px;line-height:1.3}
+.icon{width:44px;height:44px;flex:none;display:grid;place-items:center}
+.icon svg,nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header :focus-visible{outline-color:var(--on)}
+#find{padding-block:0 12px}
+#q{width:100%;height:46px;border:0;border-radius:8px;padding:0 14px;background:#fff;color:#16120f;font-size:16px}
+[hidden]{display:none!important}
+h2{font:800 28px/1.05 var(--head);margin:28px 0 4px}
+article{border-top:1px solid var(--line);padding:16px 0 6px}
+h2+article{border-top:3px solid var(--ink)}
+article a{color:inherit;text-decoration:none}
+article>a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+h3{font:700 22px/1.14 var(--head);margin:0;overflow-wrap:anywhere}
+article>a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+article>a img{width:104px;height:78px;object-fit:cover;border-radius:6px;background:var(--fill)}
+article p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--soft)}
+article:not(.lead) p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.lead{border:0;padding-top:0}
+.lead>a{grid-template-columns:minmax(0,1fr);gap:12px}
+.lead>a img{order:-1;width:calc(100% + 32px);margin-inline:-16px;height:auto;aspect-ratio:16/10;border-radius:0}
+.lead>a.plain{padding-top:22px}
+.lead h3{font-size:34px;font-weight:800;line-height:1.04}
+.lead p{font-size:16px}
+.meta{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--soft)}
+.meta b{color:var(--ink);font-weight:600}
+.meta span{flex:1}
+.more{min-height:44px;color:var(--link);font-weight:600}
+.save{width:44px;height:44px;display:grid;place-items:center;margin-right:-12px}
+.save svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.save[aria-pressed=true]{color:var(--link)}.save[aria-pressed=true] svg{fill:currentColor}
+article ul{list-style:none;margin:0 0 10px;padding:4px 14px;background:var(--fill);border-radius:8px}
+article li a{display:block;padding:10px 0;font-size:15px;line-height:1.35}
+article li+li{border-top:1px solid var(--line)}
+article li b{display:block;font-size:14px}
+.wide{display:block;width:100%;min-height:48px;margin:14px 0;border-radius:8px;background:var(--fill);font-weight:600}
+.empty{padding:56px 0;color:var(--soft);max-width:34ch}
+.empty b{display:block;font:800 28px/1.1 var(--head);color:var(--ink);margin-bottom:8px}
+nav{position:fixed;inset:auto 0 0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px;margin:auto}
+nav a{display:grid;justify-items:center;align-content:center;gap:2px;height:62px;font-size:13px;color:var(--soft);text-decoration:none;border-top:3px solid transparent}
+nav a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--brand)}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:760px;max-height:85vh;background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0}
+dialog::backdrop{background:#0009}
+dialog form{padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+dialog h2{margin-top:0}
+dialog h3{margin:18px 0 4px}
+dialog label{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px solid var(--line)}
+dialog label span{flex:1}dialog small{color:var(--soft);font-size:14px}
+dialog input{width:22px;height:22px;accent-color:var(--brand)}
+dialog button{background:var(--brand);color:var(--on);margin-bottom:0}
+@media(min-width:760px){.lead>a img{width:100%;margin-inline:0;border-radius:0 0 8px 8px}article>a img{width:150px;height:104px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div><h1>U tijeku</h1><p id="status" role="status">Loading the news</p></div>
+    <button class="icon" id="btnFind" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button>
+    <button class="icon" id="btnReload" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/></svg></button>
+    <button class="icon" id="btnSources" aria-label="Choose sources"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
+  </div>
+  <div class="wrap" id="find" hidden><input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines" autocomplete="off"></div>
+</header>
+<main class="wrap" id="main"></main>
+<nav aria-label="Sections"><div>
+  <a href="#top"><svg viewBox="0 0 24 24"><path d="M4 20V10m5.3 10V4m5.4 16v-7M20 20V7"/></svg>Top</a>
+  <a href="#world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg>World</a>
+  <a href="#croatia"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Croatia</a>
+  <a href="#latest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>Latest</a>
+  <a href="#saved"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20z"/></svg>Saved</a>
+</div></nav>
+<dialog id="dlg" aria-labelledby="dlgTitle"><form method="dialog"><h2 id="dlgTitle">Your sources</h2><div id="list"></div><button class="wide">Done</button></form></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const web = u => /^https?:\/\//.test(u) ? u : '#';
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+};
+const TABS = ['top', 'world', 'croatia', 'latest', 'saved'];
+const PAGE = 20;
+let data = null, off = new Set(store.get('off', [])), saved = store.get('saved', []);
+let groups = [], shown = PAGE, failed = false;
+const open = new Set();
+
+/* ---------- grouping: the same event reported by several outlets ---------- */
+const STOP = new Set(('anti the and for with from that this has have had was were are will his her its their they you your who what when where why how not but over after before into out about more than new says said say can could would may amid as at by in of on to is be it an or up us live updates video ' +
+  'koji koja koje kako sto sta samo jos nije nisu smo ste ali ili vec bio bila bilo biti sve svi ovo ova ovaj taj toj tko gdje kada zasto zbog nakon prije kod pod nad pri bez protiv iz na se je su da ne od do za ce uz sam ima imaju video foto uzivo evo ovako danas').split(' '));
+const words = s => [...new Set(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
+  .replace(/['’‘]s\b/g, '').match(/[a-z0-9]+/g) || [])].filter(w => (w.length > 2 || /\d\d/.test(w)) && !STOP.has(w));
+
+function group(items) {
+  const df = new Map();
+  for (const i of items) {
+    i.w = [...new Set(words(i.title).map(w => w.slice(0, i.region === 'croatia' ? 5 : 6)))];
+    for (const w of i.w) df.set(w, (df.get(w) || 0) + 1);
+  }
+  const idf = w => Math.log(1 + items.length / df.get(w));
+  for (const i of items) i.n = Math.sqrt(i.w.reduce((a, w) => a + idf(w) ** 2, 0)) || 1;
+  const like = (a, b) => {
+    const both = a.w.filter(w => b.w.includes(w));
+    // Two shared words can be a stock phrase ("private equity"), so they count for less.
+    return both.length < 2 ? 0 : both.reduce((s, w) => s + idf(w) ** 2, 0) / (a.n * b.n) * (both.length === 2 ? .7 : 1);
+  };
+  const out = [];
+  for (const i of [...items].sort((a, b) => b.time - a.time)) {
+    let best = null, top = 0;
+    for (const g of out) {
+      const s = g.items.map(x => like(i, x)), v = (Math.max(...s) + s.reduce((a, b) => a + b, 0) / s.length) / 2;
+      if (v > top) { top = v; best = g }
+    }
+    if (top >= .27) best.items.push(i); else out.push({ items: [i] });
+  }
+  const now = data.updated;
+  for (const g of out) {
+    const per = new Map();
+    for (const i of g.items) {
+      const place = i.ordered ? Math.max(0, 1 - (i.pos - 1) / 10) : 0;
+      const v = (1 + place) * Math.exp(-(now - i.time) / 3600 / 14);
+      per.set(i.source, Math.max(per.get(i.source) || 0, v));
+    }
+    g.score = [...per.values()].reduce((a, b) => a + b, 0);
+    g.time = Math.max(...g.items.map(i => i.time));
+    const rate = i => (i.image ? 1 : 0) + (i.text ? .6 : 0) - (now - i.time) / 3600 / 12;
+    g.items.sort((a, b) => rate(b) - rate(a));
+    const seen = new Set();
+    g.items = g.items.filter(i => !seen.has(i.source) && seen.add(i.source));
+    g.main = g.items[0]; g.region = g.main.region;
+  }
+  return out;
+}
+
+/* ---------- drawing ---------- */
+function ago(t) {
+  const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60));
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago';
+}
+function card(g, lead) {
+  const i = g.main, rest = g.items.slice(1), isOpen = open.has(i.url), isSaved = saved.some(s => s.url === i.url);
+  const img = i.image ? `<img src="${esc(i.image)}" alt="" ${lead ? '' : 'loading="lazy"'} referrerpolicy="no-referrer">` : '';
+  return `<article${lead ? ' class="lead"' : ''}><a href="${esc(web(i.url))}" target="_blank" rel="noopener"${img ? '' : ' class="plain"'}>
+    <div><h3>${esc(i.title)}</h3>${i.text ? `<p>${esc(i.text)}</p>` : ''}</div>${img}</a>
+    <div class="meta"><span><b>${esc(i.name)}</b> ${ago(i.time)}</span>
+    ${rest.length ? `<button class="more" data-more="${esc(i.url)}" aria-expanded="${isOpen}">${isOpen ? 'Hide others' : `+${rest.length} ${rest.length > 1 ? 'sources' : 'source'}`}</button>` : ''}
+    <button class="save" data-save="${esc(i.url)}" aria-pressed="${isSaved}" aria-label="Save story"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20z"/></svg></button></div>
+    ${rest.length ? `<ul${isOpen ? '' : ' hidden'}>${rest.map(r => `<li><a href="${esc(web(r.url))}" target="_blank" rel="noopener"><b>${esc(r.name)}</b>${esc(r.title)}</a></li>`).join('')}</ul>` : ''}</article>`;
+}
+const cards = l => l.map(g => card(g)).join('');
+const paged = l => cards(l.slice(0, shown)) + (l.length > shown ? '<button class="wide" data-next>Show more</button>' : '');
+const empty = (h, t) => `<p class="empty"><b>${h}</b>${t}</p>`;
+const tab = () => TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'top';
+
+function draw() {
+  const t = tab(), q = words($('find').hidden ? '' : $('q').value);
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const M = $('main');
+  if (!data) { M.innerHTML = failed ? empty('No connection', 'The news could not be loaded. Check your internet and tap refresh.') : ''; return }
+  if (q.length) {
+    const hit = groups.filter(g => g.items.some(i => { const w = words(i.title + ' ' + i.text + ' ' + i.name); return q.every(x => w.some(y => y.startsWith(x))) }));
+    M.innerHTML = `<h2>Search results</h2>` + (hit.length ? paged(hit.sort((a, b) => b.time - a.time)) : empty('Nothing found', 'Try a shorter word, or a name in Croatian or English.'));
+    return;
+  }
+  const of = r => groups.filter(g => g.region === r).sort((a, b) => b.score - a.score);
+  if (t === 'saved') M.innerHTML = '<h2>Saved stories</h2>' + (saved.length ? cards(saved.map(i => ({ main: i, items: [i] }))) : empty('Nothing saved yet', 'Tap the bookmark on a story to keep it here.'));
+  else if (!groups.length) M.innerHTML = empty('All sources are off', 'Tap the sliders at the top to switch some on.');
+  else if (t === 'latest') M.innerHTML = '<h2>Latest</h2>' + paged([...groups].sort((a, b) => b.main.time - a.main.time));
+  else if (t === 'top') {
+    const w = of('world'), h = of('croatia'), all = [...w].concat(h).sort((a, b) => b.score - a.score);
+    const first = w.slice(0, 4).find(g => g.main.image) || w[0] || all[0];
+    const sect = (name, l, id) => l.length ? `<h2>${name}</h2>${cards(l)}<a class="wide" style="display:grid;place-items:center;color:inherit;text-decoration:none" href="#${id}">All ${name.toLowerCase().replace('croatia', 'Croatia').replace('world', 'world')} news</a>` : '';
+    M.innerHTML = card(first, true) + sect('World', w.filter(g => g !== first).slice(0, 7), 'world') + sect('Croatia', h.filter(g => g !== first).slice(0, 8), 'croatia');
+  } else {
+    const l = of(t);
+    M.innerHTML = `<h2>${t === 'world' ? 'World' : 'Croatia'}</h2>` + (l.length ? paged(l) : empty('No stories here', 'All sources for this section are switched off.'));
+  }
+}
+function status() {
+  if (!data) { $('status').textContent = failed ? 'Offline' : 'Loading the news'; return }
+  $('status').textContent = 'Updated ' + ago(data.updated) + (failed ? ', offline' : '');
+}
+function build() {
+  const by = Object.fromEntries(data.sources.map(s => [s.id, s]));
+  const items = data.items.filter(i => by[i.source] && !off.has(i.source)).map(i => ({ ...i, name: by[i.source].name, region: by[i.source].region, ordered: by[i.source].ordered }));
+  groups = ['world', 'croatia'].flatMap(r => group(items.filter(i => i.region === r)));
+}
+async function load() {
+  try {
+    const r = await fetch('news.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    failed = false;
+    if (!data || d.updated !== data.updated) { data = d; build(); draw() }
+  } catch { failed = true; if (!data) draw() }
+  status();
+}
+
+/* ---------- events ---------- */
+$('main').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.more) {
+    const u = b.dataset.more, ul = b.closest('article').querySelector('ul');
+    open.has(u) ? open.delete(u) : open.add(u);
+    ul.hidden = !open.has(u); b.setAttribute('aria-expanded', open.has(u));
+    b.textContent = open.has(u) ? 'Hide others' : `+${ul.children.length} ${ul.children.length > 1 ? 'sources' : 'source'}`;
+  } else if (b.dataset.save) {
+    const u = b.dataset.save, had = saved.some(s => s.url === u);
+    if (had) saved = saved.filter(s => s.url !== u);
+    else {
+      const i = groups.map(g => g.main).find(x => x.url === u);
+      if (i) saved.unshift({ url: i.url, title: i.title, text: i.text, image: i.image, time: i.time, name: i.name });
+    }
+    store.set('saved', saved); b.setAttribute('aria-pressed', !had);
+    if (tab() === 'saved') draw();
+  } else if ('next' in b.dataset) { shown += PAGE; draw() }
+});
+$('main').addEventListener('error', e => { if (e.target.tagName === 'IMG') { e.target.closest('a').classList.add('plain'); e.target.remove() } }, true);
+addEventListener('hashchange', () => { shown = PAGE; $('find').hidden = true; $('btnFind').setAttribute('aria-expanded', false); draw(); scrollTo(0, 0) });
+$('btnFind').onclick = () => { const f = $('find'); f.hidden = !f.hidden; $('btnFind').setAttribute('aria-expanded', !f.hidden); if (!f.hidden) $('q').focus(); shown = PAGE; draw() };
+$('q').oninput = () => { shown = PAGE; draw(); scrollTo(0, 0) };
+$('btnReload').onclick = async () => { $('status').textContent = 'Checking for news'; await load(); scrollTo(0, 0) };
+$('btnSources').onclick = () => {
+  if (!data) return;
+  $('list').innerHTML = [['world', 'World'], ['croatia', 'Croatia']].map(([r, n]) => `<h3>${n}</h3>` + data.sources.filter(s => s.region === r).map(s =>
+    `<label><span>${esc(s.name)}</span><small>${s.ok ? s.count + ' stories' : 'not answering'}</small><input type="checkbox" id="src-${esc(s.id)}" value="${esc(s.id)}"${off.has(s.id) ? '' : ' checked'}></label>`).join('')).join('');
+  $('dlg').showModal();
+};
+$('list').onchange = e => { e.target.checked ? off.delete(e.target.value) : off.add(e.target.value); store.set('off', [...off]); build(); draw() };
+$('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close() };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load() });
+setInterval(() => { status(); if (!document.hidden) load() }, 5 * 60e3);
+try { navigator.serviceWorker?.register('sw.js').catch(() => {}) } catch {}
+load();
+}
+</script>
+</body>
+</html>
