@@ -11,6 +11,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 if ($PSVersionTable.PSVersion.Major -lt 6) {
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  [Net.ServicePointManager]::DefaultConnectionLimit = 8
 }
 
 $handler = New-Object System.Net.Http.HttpClientHandler
@@ -73,17 +74,25 @@ $sources = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'sources.json'), $utf
 $items = New-Object System.Collections.ArrayList
 $status = New-Object System.Collections.ArrayList
 
+# Ask every site at the same time; the answers are read one by one below.
+$tasks = @{}
+foreach ($s in $sources) { if (-not $tasks.ContainsKey($s.url)) { $tasks[$s.url] = $http.GetByteArrayAsync($s.url) } }
+
 foreach ($s in $sources) {
+  # Topic feeds are slower and only fill the Topics tab: fewer stories, kept for a week.
+  $isTopic = $s.region -eq "topics"
+  $max = $MaxPerSource; $hours = $MaxAgeHours; $keep = 24; $textLength = 300
+  if ($isTopic) { $max = 20; $hours = 168; $keep = 168; $textLength = 200 }
   $count = 0; $ok = $true
   try {
-    $bytes = $http.GetByteArrayAsync($s.url).GetAwaiter().GetResult()
+    $bytes = $tasks[$s.url].GetAwaiter().GetResult()
     $xml = New-Object System.Xml.XmlDocument
     $xml.XmlResolver = $null
     $stream = New-Object IO.MemoryStream(, $bytes)
     $xml.Load($stream)
     $seen = @{}; $pos = 0
     foreach ($n in $xml.SelectNodes('//item')) {
-      if ($count -ge $MaxPerSource) { break }
+      if ($count -ge $max) { break }
       $title = ConvertTo-PlainText (Get-ChildText $n 'title') 0
       if ($s.suffix) { $title = [regex]::Replace($title, '\s+[-|]\s+' + [regex]::Escape($s.suffix) + '\s*$', '') }
       $link = Get-ChildText $n 'link'
@@ -94,10 +103,10 @@ foreach ($s in $sources) {
       if (-not [DateTimeOffset]::TryParse((Get-ChildText $n 'pubDate'), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$when)) { continue }
       if ($when -gt $now) { $when = $now }
       $pos++
-      if (($now - $when).TotalHours -gt $MaxAgeHours) { continue }
+      if (($now - $when).TotalHours -gt $hours) { continue }
       $seen[$title] = $true
       $text = ''
-      if ($s.url -notlike '*news.google.com*') { $text = ConvertTo-PlainText (Get-ChildText $n 'description') 200 }
+      if ($s.url -notlike '*news.google.com*') { $text = ConvertTo-PlainText (Get-ChildText $n 'description') $textLength }
       [void]$items.Add([ordered]@{
         source = $s.id; title = $title; url = $link; text = $text
         image = (Get-ImageUrl $n); time = $when.ToUnixTimeSeconds(); pos = $pos
@@ -106,9 +115,9 @@ foreach ($s in $sources) {
     }
     if ($count -eq 0) { throw 'feed had no recent stories' }
     # Some feeds only list the last hour or two, so keep stories from earlier runs.
-    $cutoff = $now.AddHours(-24).ToUnixTimeSeconds()
+    $cutoff = $now.AddHours(-$keep).ToUnixTimeSeconds()
     foreach ($p in $previous) {
-      if ($count -ge $MaxPerSource) { break }
+      if ($count -ge $max) { break }
       if ($p.source -ne $s.id -or $p.time -lt $cutoff -or $seen.ContainsKey($p.title)) { continue }
       $seen[$p.title] = $true
       $p.pos = 99
@@ -117,13 +126,13 @@ foreach ($s in $sources) {
   } catch {
     $ok = $false
     Write-Host ("{0}: FAILED - {1}" -f $s.id, $_.Exception.Message)
-    $cutoff = $now.AddHours(-$MaxAgeHours).ToUnixTimeSeconds()
+    $cutoff = $now.AddHours(-$hours).ToUnixTimeSeconds()
     foreach ($p in $previous) {
       if ($p.source -eq $s.id -and $p.time -gt $cutoff) { [void]$items.Add($p); $count++ }
     }
   }
   Write-Host ("{0}: {1} stories" -f $s.id, $count)
-  [void]$status.Add([ordered]@{ id = $s.id; name = $s.name; region = $s.region; ordered = $s.ordered; ok = $ok; count = $count })
+  [void]$status.Add([ordered]@{ id = $s.id; name = $s.name; region = $s.region; topic = $s.topic; lang = $s.lang; ordered = [bool]$s.ordered; ok = $ok; count = $count })
 }
 
 if ($items.Count -eq 0) { throw 'No feed could be read, so the published news stays as it is.' }
