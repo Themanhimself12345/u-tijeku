@@ -1,0 +1,53 @@
+name: Collect and publish news
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # every half hour; GitHub can run it a little late
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write     # only for the monthly keep-alive commit
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+        id: pages
+
+      - name: Collect the news
+        shell: pwsh
+        run: ./collector/collect.ps1 -PreviousUrl "${{ steps.pages.outputs.base_url }}/news.json"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - uses: actions/deploy-pages@v4
+        id: deploy
+
+      # GitHub switches off scheduled jobs after 60 days without a commit.
+      - name: Keep the schedule alive
+        if: github.event_name == 'schedule'
+        run: |
+          age=$(( ( $(date +%s) - $(git log -1 --format=%ct) ) / 86400 ))
+          if [ "$age" -ge 30 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Keep the news schedule alive"
+            git push
+          fi
