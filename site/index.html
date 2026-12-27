@@ -127,7 +127,8 @@ dialog .drop{background:none;color:var(--link)}
 <dialog id="tdlg" aria-labelledby="tTitle"><form method="dialog" id="tform"><h2 id="tTitle">Your topics</h2><div id="tlist"></div>
 <h3 id="tLabel">Follow anything else</h3><p class="hint" id="tHint">A name, place or club, for example Dinamo or Ukrajina. To get both languages, add the Croatian and the English word separately.</p>
 <div class="add"><input id="tnew" type="text" maxlength="40" autocomplete="off" aria-labelledby="tLabel" aria-describedby="tHint"><button type="button" id="tadd">Add</button></div><button class="wide">Done</button></form></dialog>
-<script>
+<script type="module">
+import { plain, words, finder, group } from './logic.js';
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -137,8 +138,13 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 };
 const TABS = ['top', 'world', 'croatia', 'topics', 'latest', 'saved'];
-const TOPICS = { technology: 'Technology', education: 'Education', football: 'Football', science: 'Science', health: 'Health', business: 'Business' };
-let mine = store.get('topics', ['technology', 'education', 'football']);   // built-in ids, or "=words" the reader typed
+const TOPICS = { technology: 'Technology', education: 'Education', football: 'Football', entertainment: 'Entertainment', science: 'Science', health: 'Health', business: 'Business' };
+let mine = store.get('topics', ['technology', 'education', 'football', 'entertainment', 'science']);   // built-in ids, or "=words" the reader typed
+if (!store.get('topics2', false)) {   // switched on once for readers who already chose their topics
+  mine = [...new Set([...mine, 'entertainment', 'science'])];
+  if (store.get('topics', null)) store.set('topics', mine);
+  store.set('topics2', true);
+}
 let topic = store.get('topic', ''), briefLang = store.get('brief', '') || ((navigator.language || '').startsWith('hr') ? 'hr' : 'en');
 let special = [];   // grouped stories from the topic feeds
 const PAGE = 20;
@@ -146,64 +152,6 @@ let data = null, off = new Set(store.get('off', [])), saved = store.get('saved',
 let groups = [], shown = PAGE, failed = false;
 const open = new Set();
 
-/* ---------- grouping: the same event reported by several outlets ---------- */
-const STOP = new Set(('anti the and for with from that this has have had was were are will his her its their they you your who what when where why how not but over after before into out about more than new says said say can could would may amid as at by in of on to is be it an or up us live updates video ' +
-  'koji koja koje kako sto sta samo jos nije nisu smo ste ali ili vec bio bila bilo biti sve svi ovo ova ovaj taj toj tko gdje kada zasto zbog nakon prije kod pod nad pri bez protiv iz na se je su da ne od do za ce uz sam ima imaju video foto uzivo evo ovako danas').split(' '));
-const plain = s => [...new Set(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
-  .replace(/['’‘]s\b/g, '').match(/[a-z0-9]+/g) || [])];
-const words = s => plain(s).filter(w => (w.length > 2 || /\d\d/.test(w)) && !STOP.has(w));
-
-/* Finds stories by word. Croatian endings change (Ukrajina, Ukrajini), so a final vowel is dropped;
-   short words such as AI must match exactly. */
-function finder(text) {
-  const q = plain(text).map(w => w.length > 4 ? w.replace(/[aeiou]$/, '') : w);
-  return i => { i.all ??= plain(i.title + ' ' + i.text + ' ' + i.name); return q.length > 0 && q.every(x => i.all.some(w => x.length < 4 ? w === x : w.startsWith(x))) };
-}
-
-function group(items) {
-  const df = new Map();
-  for (const i of items) {
-    i.w = [...new Set(words(i.title).map(w => w.slice(0, i.lang === 'hr' ? 5 : 6)))];
-    for (const w of i.w) df.set(w, (df.get(w) || 0) + 1);
-  }
-  const idf = w => Math.log(1 + items.length / df.get(w));
-  for (const i of items) i.n = Math.sqrt(i.w.reduce((a, w) => a + idf(w) ** 2, 0)) || 1;
-  const like = (a, b) => {
-    const both = a.w.filter(w => b.w.includes(w));
-    // Two shared words can be a stock phrase ("private equity"), so they count for less.
-    return both.length < 2 ? 0 : both.reduce((s, w) => s + idf(w) ** 2, 0) / (a.n * b.n) * (both.length === 2 ? .7 : 1);
-  };
-  const out = [];
-  for (const i of [...items].sort((a, b) => b.time - a.time)) {
-    let best = null, top = 0;
-    for (const g of out) {
-      const s = g.items.map(x => like(i, x)), v = (Math.max(...s) + s.reduce((a, b) => a + b, 0) / s.length) / 2;
-      if (v > top) { top = v; best = g }
-    }
-    if (top >= .27) best.items.push(i); else out.push({ items: [i] });
-  }
-  const now = data.updated;
-  for (const g of out) {
-    const per = new Map();
-    for (const i of g.items) {
-      const place = i.ordered ? Math.max(0, 1 - (i.pos - 1) / 10) : 0;
-      const v = (1 + place) * Math.exp(-(now - i.time) / 3600 / 14);
-      per.set(i.source, Math.max(per.get(i.source) || 0, v));
-    }
-    g.score = [...per.values()].reduce((a, b) => a + b, 0);
-    const day = new Map();   // for the summary: how many outlets ran it in the last 24 hours
-    for (const i of g.items) if (now - i.time < 86400) day.set(i.source, Math.max(day.get(i.source) || 0, Math.exp(-(now - i.time) / 3600 / 30)));
-    g.day = [...day.values()].reduce((a, b) => a + b, 0);
-    g.all = g.items;
-    g.time = Math.max(...g.items.map(i => i.time));
-    const rate = i => (i.image ? 1 : 0) + (i.text ? .6 : 0) - (now - i.time) / 3600 / 12;
-    g.items.sort((a, b) => rate(b) - rate(a));
-    const seen = new Set();
-    g.items = g.items.filter(i => !seen.has(i.source) && seen.add(i.source));
-    g.main = g.items[0]; g.region = g.main.region;
-  }
-  return out;
-}
 
 /* ---------- drawing ---------- */
 function ago(t) {
@@ -317,8 +265,8 @@ function build() {
   const by = Object.fromEntries(data.sources.map(s => [s.id, s]));
   const items = data.items.filter(i => by[i.source] && !off.has(i.source.split('~')[0]))
     .map(i => { const s = by[i.source]; return { ...i, source: i.source.split('~')[0], name: s.name, region: s.region, ordered: s.ordered, topic: s.topic, lang: s.lang } });
-  groups = ['world', 'croatia'].flatMap(r => group(items.filter(i => i.region === r)));
-  special = Object.keys(TOPICS).flatMap(t => ['en', 'hr'].flatMap(l => group(items.filter(i => i.topic === t && i.lang === l))));
+  groups = ['world', 'croatia'].flatMap(r => group(items.filter(i => i.region === r), data.updated));
+  special = Object.keys(TOPICS).flatMap(t => ['en', 'hr'].flatMap(l => group(items.filter(i => i.topic === t && i.lang === l), data.updated)));
 }
 async function load() {
   try {
