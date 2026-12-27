@@ -5,8 +5,12 @@ on:
     - cron: '11,41 * * * *'   # every half hour; GitHub can run it a little late
   push:
     branches: [main]
-  workflow_dispatch:
-
+  workflow_dispatch:       # also started every half hour by cron-job.org
+    inputs:
+      test_alert:
+        description: Send a test notification to the phone
+        type: boolean
+        default: false
 permissions:
   contents: write     # only for the monthly keep-alive commit
   pages: write
@@ -32,6 +36,14 @@ jobs:
       - name: Collect the news
         shell: pwsh
         run: ./collector/collect.ps1 -PreviousUrl "${{ steps.pages.outputs.base_url }}/news.json"
+
+      - name: Breaking news alerts
+        continue-on-error: true      # a failed alert must not stop the news
+        run: node collector/alerts.mjs
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          TEST_ALERT: ${{ inputs.test_alert }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
