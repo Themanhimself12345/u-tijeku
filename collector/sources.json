@@ -36,5 +36,15 @@
   { "id": "hrt~health",    "name": "HRT",          "region": "topics", "topic": "health",     "lang": "hr", "url": "https://feed.hrt.hr/magazin/sretni-i-zdravi.xml" },
   { "id": "bbc~biz",       "name": "BBC",          "region": "topics", "topic": "business",   "lang": "en", "url": "https://feeds.bbci.co.uk/news/business/rss.xml" },
   { "id": "guardian~biz",  "name": "The Guardian", "region": "topics", "topic": "business",   "lang": "en", "url": "https://www.theguardian.com/business/rss" },
-  { "id": "hrt~biz",       "name": "HRT",          "region": "topics", "topic": "business",   "lang": "hr", "url": "https://feed.hrt.hr/vijesti/gospodarstvo.xml" }
+  { "id": "hrt~biz",       "name": "HRT",          "region": "topics", "topic": "business",   "lang": "hr", "url": "https://feed.hrt.hr/vijesti/gospodarstvo.xml" },
+
+  { "id": "bbc~ent", "name": "BBC", "region": "topics", "topic": "entertainment", "lang": "en", "url": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml" },
+  { "id": "guardian~film", "name": "The Guardian", "region": "topics", "topic": "entertainment", "lang": "en", "url": "https://www.theguardian.com/film/rss" },
+  { "id": "guardian~music", "name": "The Guardian", "region": "topics", "topic": "entertainment", "lang": "en", "url": "https://www.theguardian.com/music/rss" },
+  { "id": "hrt~ent", "name": "HRT", "region": "topics", "topic": "entertainment", "lang": "hr", "url": "https://feed.hrt.hr/magazin/zabava.xml" },
+  { "id": "24sata~show", "name": "24sata", "region": "topics", "topic": "entertainment", "lang": "hr", "url": "https://www.24sata.hr/feeds/show.xml" },
+  { "id": "tportal~show", "name": "tportal", "region": "topics", "topic": "entertainment", "lang": "hr", "url": "https://www.tportal.hr/rss-showtime.xml" },
+  { "id": "index~mag", "name": "Index", "region": "topics", "topic": "entertainment", "lang": "hr", "only": "/magazin/", "url": "https://www.index.hr/rss" },
+  { "id": "bug~sci", "name": "Bug", "region": "topics", "topic": "science", "lang": "hr", "url": "https://www.bug.hr/rss/znanost" },
+  { "id": "nyt~sci", "name": "New York Times", "region": "topics", "topic": "science", "lang": "en", "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml" }
 ]
