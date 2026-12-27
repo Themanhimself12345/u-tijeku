@@ -45,6 +45,7 @@ function ConvertTo-PlainText([string]$html, [int]$max) {
 function Get-ImageUrl($node) {
   $best = ''; $bestWidth = -1
   foreach ($n in $node.SelectNodes('.//*')) {
+    if ($n.Name -eq 'image:loc' -and -not $best) { $best = $n.InnerText.Trim(); continue }
     if ($n.Name -in 'media:content', 'media:thumbnail', 'enclosure') {
       $url = $n.GetAttribute('url')
       $type = $n.GetAttribute('type')
@@ -85,22 +86,48 @@ foreach ($s in $sources) {
   if ($isTopic) { $max = 20; $hours = 168; $keep = 168; $textLength = 200 }
   $count = 0; $ok = $true
   try {
-    $bytes = $tasks[$s.url].GetAwaiter().GetResult()
-    $xml = New-Object System.Xml.XmlDocument
-    $xml.XmlResolver = $null
-    $stream = New-Object IO.MemoryStream(, $bytes)
-    $xml.Load($stream)
+    # The usual feed first, then the backup if that one fails or comes back empty.
+    $nodes = $null; $isSitemap = $false
+    foreach ($address in @($s.url, $s.fallback)) {
+      if (-not $address) { continue }
+      try {
+        if ($address -eq $s.url) { $bytes = $tasks[$address].GetAwaiter().GetResult() }
+        else { $bytes = $http.GetByteArrayAsync($address).GetAwaiter().GetResult() }
+        $xml = New-Object System.Xml.XmlDocument
+        $xml.XmlResolver = $null
+        $stream = New-Object IO.MemoryStream(, $bytes)
+        $xml.Load($stream)
+        # CNN and The Times publish a news sitemap (a list of <url> entries) instead of an RSS feed.
+        $nodes = $xml.SelectNodes('//item')
+        $isSitemap = $nodes.Count -eq 0
+        if ($isSitemap) { $nodes = $xml.SelectNodes("//*[local-name()='url']") }
+        if ($nodes.Count -gt 0) { break }
+        throw 'the feed is empty'
+      } catch {
+        if ($address -ne $s.url -or -not $s.fallback) { throw }
+        Write-Host ("{0}: using the backup feed - {1}" -f $s.id, $_.Exception.Message)
+      }
+    }
     $seen = @{}; $pos = 0
-    foreach ($n in $xml.SelectNodes('//item')) {
+    foreach ($n in $nodes) {
       if ($count -ge $max) { break }
-      $title = ConvertTo-PlainText (Get-ChildText $n 'title') 0
+      $titleText = Get-ChildText $n 'title'; $link = Get-ChildText $n 'link'; $date = Get-ChildText $n 'pubDate'
+      if ($isSitemap) {
+        $link = Get-ChildText $n 'loc'
+        foreach ($m in $n.SelectNodes('.//*')) {
+          if ($m.Name -eq 'news:title') { $titleText = $m.InnerText } elseif ($m.Name -eq 'news:publication_date') { $date = $m.InnerText }
+        }
+      }
+      # Bing wraps the article address in its own link
+      if ($link -match '^https?://www\.bing\.com/.*[?&]url=([^&]+)') { $link = [Uri]::UnescapeDataString($Matches[1]) }
+      if ($s.skip -and $link -match $s.skip) { continue }
+      $title = ConvertTo-PlainText $titleText 0
       if ($s.suffix) { $title = [regex]::Replace($title, '\s+[-|]\s+' + [regex]::Escape($s.suffix) + '\s*$', '') }
-      $link = Get-ChildText $n 'link'
       # "only" keeps one section of a feed that mixes news, sport and lifestyle.
       if ($s.only -and $link -notlike ('*' + $s.only + '*')) { continue }
       if ($title.Length -lt 12 -or $link -notmatch '^https?://' -or $seen.ContainsKey($title)) { continue }
       $when = $now
-      if (-not [DateTimeOffset]::TryParse((Get-ChildText $n 'pubDate'), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$when)) { continue }
+      if (-not [DateTimeOffset]::TryParse($date, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$when)) { continue }
       if ($when -gt $now) { $when = $now }
       $pos++
       if (($now - $when).TotalHours -gt $hours) { continue }

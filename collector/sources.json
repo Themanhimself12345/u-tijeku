@@ -1,9 +1,9 @@
 [
-  { "id": "reuters",  "name": "Reuters",        "region": "world",   "lang": "en", "ordered": false, "suffix": "Reuters",   "url": "https://news.google.com/rss/search?q=site:reuters.com+when:1d&hl=en-US&gl=US&ceid=US:en" },
-  { "id": "cnn",      "name": "CNN",            "region": "world",   "lang": "en", "ordered": false, "suffix": "CNN",       "url": "https://news.google.com/rss/search?q=site:cnn.com+when:1d&hl=en-US&gl=US&ceid=US:en" },
+  { "id": "reuters",  "name": "Reuters",        "region": "world",   "lang": "en", "ordered": false, "suffix": "Reuters",   "url": "https://news.google.com/rss/search?q=site:reuters.com+when:1d&hl=en-US&gl=US&ceid=US:en", "fallback": "https://www.bing.com/news/search?q=site%3Areuters.com&format=rss&setlang=en-US" },
+  { "id": "cnn",      "name": "CNN",            "region": "world",   "lang": "en", "ordered": false, "suffix": "CNN",       "skip": "/video/|cnn-underscored|/live-news/", "url": "https://www.cnn.com/sitemap/news.xml" },
   { "id": "nyt",      "name": "New York Times", "region": "world",   "lang": "en", "ordered": true,  "suffix": "",          "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml" },
   { "id": "time",     "name": "TIME",           "region": "world",   "lang": "en", "ordered": false, "suffix": "",          "url": "https://time.com/feed/" },
-  { "id": "thetimes", "name": "The Times",      "region": "world",   "lang": "en", "ordered": false, "suffix": "The Times", "url": "https://news.google.com/rss/search?q=site:thetimes.com+when:1d&hl=en-GB&gl=GB&ceid=GB:en" },
+  { "id": "thetimes", "name": "The Times",      "region": "world",   "lang": "en", "ordered": false, "suffix": "The Times", "url": "https://www.thetimes.com/sitemaps/news" },
   { "id": "bbc",      "name": "BBC",            "region": "world",   "lang": "en", "ordered": true,  "suffix": "",          "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
   { "id": "guardian", "name": "The Guardian",   "region": "world",   "lang": "en", "ordered": true,  "suffix": "",          "url": "https://www.theguardian.com/world/rss" },
   { "id": "index",    "name": "Index",          "region": "croatia", "lang": "hr", "ordered": false, "suffix": "",          "url": "https://www.index.hr/rss", "only": "/vijesti/" },
